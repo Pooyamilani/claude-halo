@@ -4,7 +4,7 @@ Halo Usage used to be a single plugin called `halo`. It is now `halo-usage`, one
 
 ## If you installed `halo` (nothing breaks)
 
-The marketplace keeps a deprecated `halo` entry that points at Halo Usage, so `halo@claude-halo` updates to 1.3.0 and keeps loading. You can switch when convenient:
+The marketplace keeps a deprecated `halo` entry that points at Halo Usage, so `halo@claude-halo` updates to 1.4.0 and keeps loading. You can switch when convenient:
 
 ```
 /plugin uninstall halo

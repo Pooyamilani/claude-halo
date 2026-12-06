@@ -1,6 +1,6 @@
 {
   "name": "halo-usage",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "a halo above your prompt: glowing rings for your 5-hour and weekly usage, the models (and effort) your session and subagents run on, and today's date in Jalali or Gregorian.",
   "author": {
     "name": "Pooya Milani",

@@ -108,9 +108,11 @@ Installed it before Halo became a product (as `halo`)? It keeps updating. See [M
 | `usage`        | `both`, `5h`, `weekly`, `off`        | `both`         |
 | `models`       | `model+effort`, `model`, `off`       | `model+effort` |
 | `sessionModel` | `show`, `hide`                       | `show`         |
+| `context`      | `show`, `off`                        | `show`         |
 | `agentTable`   | `agents`, `agents+session`, `off`    | `agents`       |
 | `date`         | `jalali`, `gregorian`, `off`         | `jalali`       |
 
+- `context: off` hides the context-size chip (amber from 120k tokens, red from 170k).
 - `sessionModel: hide` drops the main session's model from the bar, leaving room for running subagents.
 - `agentTable` sets what clicking an agent chip opens: a table of every running agent (`agents`), the same with a row for this session (`agents+session`), or nothing (`off`).
 

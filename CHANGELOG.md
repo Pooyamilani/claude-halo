@@ -4,6 +4,10 @@ Each plugin is versioned and released on its own. Entries say which plugin chang
 
 ## Unreleased
 
+### halo-usage 1.4.0
+- New context chip: the session's context size in k tokens (`142k ctx`), amber from 120k and red from 170k with a `/compact` hint. Long contexts are re-read on every turn, so this is the number to watch.
+- New `context` option (`show` default, or `off`).
+
 ### halo-desk 0.2.0
 - New pane design: the Halo rings are a live summary (the selected tab's ring glows and shivers), two tabs (Needs action, Waiting), and a queue grouped by what to do, with the Jira title, a link to the card, Copy branch and Open MR on every row.
 - One **Sync** button (git fetch, then Jira and GitLab) behind a single approval card; *Git only* is offered inside it. A cleanup banner appears only when there is something to clean up; Local details is a disclosure at the bottom.
