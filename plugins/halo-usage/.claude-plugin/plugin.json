@@ -52,6 +52,16 @@
       ],
       "default": "show"
     },
+    "context": {
+      "type": "string",
+      "title": "Context size",
+      "description": "Show the session's context size in k tokens, amber from 120k and red from 170k",
+      "options": [
+        "show",
+        "off"
+      ],
+      "default": "show"
+    },
     "agentTable": {
       "type": "string",
       "title": "Agents table",

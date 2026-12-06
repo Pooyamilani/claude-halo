@@ -10,6 +10,7 @@ const models = atom({ plugin: 'halo-usage', key: 'models' } as const, {})
 const efforts = atom({ plugin: 'halo-usage', key: 'efforts' } as const, {})
 const expanded = atom({ plugin: 'halo-usage', key: 'expanded' } as const, false)
 const shown = atom({ plugin: 'halo-usage', key: 'shown' } as const, 0)
+const ctx = atom({ plugin: 'halo-usage', key: 'ctx' } as const, 0)
 const MAIN = 'main'
 
 // ── palette ──────────────────────────────────────────────────────────────
@@ -23,6 +24,11 @@ const WINDOWS = [
 const WARM = '#f2b84b'
 const HOT = '#f0645c'
 const MORE_COLOR = '#c4cad4'
+
+// Context size in k tokens: long contexts are re-read every turn, so warn well before the window fills.
+const CTX_WARM = 120
+const CTX_HOT = 170
+const ctxLevel = (k: number): Level => (k >= CTX_HOT ? 'hot' : k >= CTX_WARM ? 'warm' : 'calm')
 
 export type Level = 'calm' | 'warm' | 'hot'
 export const level = (pct: number): Level => (pct >= 90 ? 'hot' : pct >= 75 ? 'warm' : 'calm')
@@ -218,6 +224,12 @@ const refresh = async ($: EngineInterface) => {
   if ((await read($, main)) !== mainModel) await update($, main, () => mainModel)
 }
 
+// Whole k tokens, so a small change in the context doesn't redraw the bar.
+const setCtx = async ($: EngineInterface, tokens: number | undefined) => {
+  const k = Math.round((tokens ?? 0) / 1000)
+  if ((await read($, ctx)) !== k) await update($, ctx, () => k)
+}
+
 const recordStep = async ($: EngineInterface, id: string, model: string, effort: string) => {
   const m: Record<string, string> = await read($, models)
   const ef: Record<string, string> = await read($, efforts)
@@ -269,19 +281,22 @@ export const register: Register = (on, options) => {
   const dateMode = String(options.date ?? 'jalali')
   const withEffort = modelMode === 'model+effort'
   const showSession = String(options.sessionModel ?? 'show') === 'show'
+  const showCtx = String(options.context ?? 'show') === 'show'
   const tableMode = String(options.agentTable ?? 'agents')
   const windows = WINDOWS.filter(w =>
     usage === 'both' || (usage === '5h' && w.kind === 'five_hour') || (usage === 'weekly' && w.kind === 'seven_day'))
 
   on('session.start', async ($, e, next) => {
-    const { rateLimits } = await $.session.usage()
+    const { rateLimits, context } = await $.session.usage()
     if (!same(await read($, limits), rateLimits)) await update($, limits, () => rateLimits)
+    await setCtx($, context?.tokens)
     await refresh($)
     return next(e)
   })
 
   on('session.measure', async ($, e, next) => {
     if (!same(await read($, limits), e.rateLimits)) await update($, limits, () => e.rateLimits)
+    await setCtx($, e.context?.tokens)
     return next(e)
   })
 
@@ -323,6 +338,7 @@ export const register: Register = (on, options) => {
     const { Box, Text, Button } = ui
     const now = await $.clock.now()
     const list: Limit[] = await read($, limits)
+    const ctxK: number = showCtx ? await read($, ctx) : 0
     const mainModel: string = modelMode === 'off' ? '' : await read($, main)
     const running: RunningAgent[] = modelMode === 'off' ? [] : await read($, agents)
     const mainEffort: string = withEffort ? (((await read($, efforts)) as Record<string, string>)[MAIN] ?? '') : ''
@@ -346,6 +362,10 @@ export const register: Register = (on, options) => {
       dim: r.short,
       full: r.reset ? `${r.short} · ${r.reset}` : r.short,
     }))
+    if (ctxK > 0) {
+      const color = levelColor(ctxLevel(ctxK) === 'hot' ? 90 : ctxLevel(ctxK) === 'warm' ? 75 : 0, '#c4cad4')
+      base.push({ key: 'ctx', color, glyph: hasSvg ? undefined : '▤', textColor: ctxLevel(ctxK) === 'calm' ? undefined : color, text: `${ctxK}k`, dim: 'ctx', full: ctxK >= CTX_HOT ? 'ctx · /compact' : 'ctx' })
+    }
     if (mainModel !== '' && showSession) {
       base.push({ key: MAIN, color: modelColor(mainModel), glyph: '✳', text: shortModel(mainModel), dim: '', full: withEffort ? mainEffort : '' })
     }

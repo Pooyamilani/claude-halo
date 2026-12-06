@@ -3,6 +3,6 @@ export type RunningAgent = { id: string; type: string; name: string; model: stri
 
 declare module 'claude-code' {
   interface PluginState {
-    'halo-usage': { limits: Limit[]; main: string; agents: RunningAgent[]; models: Record<string, string>; efforts: Record<string, string>; expanded: boolean; shown: number }
+    'halo-usage': { limits: Limit[]; main: string; agents: RunningAgent[]; models: Record<string, string>; efforts: Record<string, string>; expanded: boolean; shown: number; ctx: number }
   }
 }
